@@ -11,10 +11,15 @@ SECRET_KEY = os.getenv(
     'django-insecure-vyora-local-development-only'
 )
 
-DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', 'False' if os.getenv('VERCEL') else 'True').lower() == 'true'
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
+if os.getenv('VERCEL_URL'):
+    ALLOWED_HOSTS.append(os.environ['VERCEL_URL'])
+
+if os.getenv('VERCEL_PROJECT_PRODUCTION_URL'):
+    ALLOWED_HOSTS.append(os.environ['VERCEL_PROJECT_PRODUCTION_URL'])
 
 # INSTALLED APPLICATIONS
 
@@ -131,11 +136,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
+    'https://vyora-frontend-psi.vercel.app',
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
+    'https://vyora-frontend-psi.vercel.app',
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -156,3 +163,9 @@ CORS_ALLOW_HEADERS = (
     *default_headers,
     "x-guest-token",
 )
+# Secure online MySQL connection
+if os.getenv('VERCEL'):
+    DATABASES['default']['OPTIONS']['ssl_mode'] = 'VERIFY_IDENTITY'
+    DATABASES['default']['OPTIONS']['ssl'] = {
+        'ca': str(BASE_DIR / 'ca.pem'),
+    }
