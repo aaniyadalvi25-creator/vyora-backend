@@ -165,7 +165,8 @@ CORS_ALLOW_HEADERS = (
 )
 # Secure online MySQL connection
 if os.getenv('VERCEL'):
-    DATABASES['default']['OPTIONS']['ssl_mode'] = 'VERIFY_IDENTITY'
     DATABASES['default']['OPTIONS']['ssl'] = {
         'ca': str(BASE_DIR / 'ca.pem'),
     }
+    DATABASES['default']['OPTIONS']['ssl_verify_cert'] = True
+    DATABASES['default']['OPTIONS']['ssl_verify_identity'] = True

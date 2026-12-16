@@ -2,7 +2,7 @@ asgiref==3.14.0
 Django==5.2.11
 django-cors-headers==4.9.0
 djangorestframework==3.18.3
-mysqlclient==2.3.2
+PyMySQL[rsa]==1.2.4
 python-dotenv==1.2.4
 sqlparse==0.6.1
 tzdata==2026.6
