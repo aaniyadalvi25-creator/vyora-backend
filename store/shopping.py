@@ -87,12 +87,40 @@ def product_image(product_id):
     return image.image_url if image else None
 
 
+# PERFORMANCE OPTIMIZATION
+# Retrieve product images in one database query.
+def product_images_map(product_ids):
+    images = {}
+
+    if not product_ids:
+        return images
+
+    records = ProductImages.objects.filter(
+        product_id__in=product_ids
+    ).order_by(
+        "product_id", "display_order", "image_id"
+    ).values_list(
+        "product_id", "image_url"
+    )
+
+    for product_id, image_url in records:
+        images.setdefault(product_id, image_url)
+
+    return images
+
+
 def wishlist_data(wishlist):
     items = []
 
     records = WishlistItems.objects.filter(
         wishlist=wishlist
     ).select_related("product")
+
+    records = list(records)
+
+    images = product_images_map(
+        [item.product_id for item in records]
+    )
 
     for item in records:
         product = item.product
@@ -102,7 +130,7 @@ def wishlist_data(wishlist):
             "product_id": product.product_id,
             "name": product.product_name,
             "price": str(product.price),
-            "image": product_image(product.product_id),
+            "image": images.get(product.product_id),
         })
 
     return {
@@ -173,6 +201,12 @@ def cart_data(cart):
         cart=cart
     ).select_related("product", "variant")
 
+    records = list(records)
+
+    images = product_images_map(
+        [item.product_id for item in records]
+    )
+
     for item in records:
         product = item.product
         variant = item.variant
@@ -196,7 +230,7 @@ def cart_data(cart):
             "available_stock": variant.stock_quantity,
             "unit_price": str(price),
             "total_price": str(total),
-            "image": product_image(product.product_id),
+            "image": images.get(product.product_id),
         })
 
     shipping = Decimal("0")
