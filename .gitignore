@@ -1,0 +1,32 @@
+.env
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+# Private environment files
+.env.*
+!.env.example
+
+# Backup files
+*_before_*.py
+*.backup.py
+*_backup.py
+*_backup/
+*.bak
+
+# Local database exports
+*.sql
+*.sqlite3
+
+# Deployment files
+.vercel/
+
+# Local catalogue utilities
+catalogue_export.json
+export_catalogue.mjs
+import_catalogue.py
+sync_defaults.py
+validate_catalogue.py
+
+# Generated static files
+staticfiles/
