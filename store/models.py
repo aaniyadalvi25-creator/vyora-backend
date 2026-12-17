@@ -407,3 +407,22 @@ class Wishlists(models.Model):
     class Meta:
         managed = False
         db_table = 'wishlists'
+
+
+class GoogleIdentities(models.Model):
+    google_identity_id = models.AutoField(primary_key=True)
+    customer = models.OneToOneField(
+        Customers,
+        models.DO_NOTHING,
+        db_column='customer_id'
+    )
+    google_sub = models.CharField(max_length=255, unique=True)
+    created_at = models.DateTimeField(
+        blank=True,
+        null=True,
+        db_default=models.functions.Now()
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'google_identities'

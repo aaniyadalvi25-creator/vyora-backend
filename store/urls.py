@@ -27,7 +27,7 @@ from .checkout import (
 from .order_actions import cancel_order_api
 
 from .address_api import addresses_api
-
+from .google_auth import google_login
 router = DefaultRouter()
 
 router.register(
@@ -52,7 +52,7 @@ urlpatterns = [
     path("register/", register),
     path("login/", login),
     path("profile/", profile),
-
+        path("auth/google/", google_login),
     path("wishlist/", wishlist_api),
     path("cart/", cart_api),
     path("addresses/", addresses_api),
