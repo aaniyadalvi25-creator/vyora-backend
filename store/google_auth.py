@@ -13,7 +13,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .models import Customers, GoogleIdentities
+from .models import Customers, GoogleIdentities, GoogleLoginChallenges
+from django.utils import timezone
 from .customer_auth import customer_data, create_token
 
 
@@ -57,6 +58,32 @@ def google_login(request):
         return Response(
             {"error": "Google authentication unavailable. Try again."},
             status=503,
+        )
+
+    nonce = google_user.get("nonce")
+
+    if (
+        not isinstance(nonce, str)
+        or len(nonce) != 64
+        or not nonce.isascii()
+    ):
+        return Response(
+            {"error": "Invalid Google login challenge."},
+            status=401,
+        )
+
+    now = timezone.now()
+
+    consumed = GoogleLoginChallenges.objects.filter(
+        nonce=nonce,
+        expires_at__gt=now,
+        used_at__isnull=True,
+    ).update(used_at=now)
+
+    if consumed != 1:
+        return Response(
+            {"error": "Google login expired or already used. Please try again."},
+            status=401,
         )
 
     google_sub = google_user.get("sub")

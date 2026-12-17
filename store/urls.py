@@ -28,6 +28,7 @@ from .order_actions import cancel_order_api
 
 from .address_api import addresses_api
 from .google_auth import google_login
+from .google_challenge import google_challenge
 router = DefaultRouter()
 
 router.register(
@@ -53,6 +54,7 @@ urlpatterns = [
     path("login/", login),
     path("profile/", profile),
         path("auth/google/", google_login),
+    path("auth/google/challenge/", google_challenge),
     path("wishlist/", wishlist_api),
     path("cart/", cart_api),
     path("addresses/", addresses_api),

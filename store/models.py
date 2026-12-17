@@ -426,3 +426,16 @@ class GoogleIdentities(models.Model):
     class Meta:
         managed = False
         db_table = 'google_identities'
+
+
+class GoogleLoginChallenges(models.Model):
+    nonce = models.CharField(max_length=64, primary_key=True)
+    created_at = models.DateTimeField(
+        db_default=models.functions.Now()
+    )
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'google_login_challenges'
